@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Республика Татарстан — Интерактивный портал</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v10.3.1/ol.css">
+    <style>
+        :root {
+            --primary: #c62828;
+            --primary-dark: #8e0000;
+            --primary-light: #ffebee;
+            --accent: #00796b;
+            --bg-card: #ffffff;
+            --bg-sub: #f8f9fa;
+            --text-main: #1a1a1a;
+            --text-muted: #555555;
+            --border-color: #eeeeee;
+            --shadow: 0 24px 55px rgba(0, 0, 0, 0.32);
+        }
+
+        body.dark-theme {
+            --bg-card: #181a1f;
+            --bg-sub: #22252c;
+            --text-main: #f1f3f5;
+            --text-muted: #adb5bd;
+            --border-color: #2c303a;
+            --primary-light: rgba(211, 47, 47, 0.2);
+            --shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #b71c1c, #7f0000, #00695c, #8e0000);
+            background-size: 400% 400%;
+            animation: gradientBG 16s ease infinite;
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            transition: color 0.3s ease;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            max-width: 1120px;
+            width: 100%;
+            border-radius: 26px;
+            padding: 34px 40px;
+            box-shadow: var(--shadow);
+            animation: cardAppear 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: background-color 0.3s ease;
+        }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(25px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .flag-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .rt-flag {
+            width: 34px;
+            height: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        .rt-flag span:nth-child(1) { height: 45%; background: #008000; }
+        .rt-flag span:nth-child(2) { height: 10%; background: #ffffff; }
+        .rt-flag span:nth-child(3) { height: 45%; background: #d32f2f; }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-pill {
+            border: 1px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-pill:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .action-pill.quiz-trigger {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+        }
+
+        .cities-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            list-style: none;
+            margin-bottom: 28px;
+        }
+
+        .cities-list button {
+            border: none;
+            cursor: pointer;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            background-color: var(--primary-light);
+            color: #d32f2f;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.dark-theme .cities-list button {
+            color: #ff6b6b;
+        }
+
+        .cities-list button:hover {
+            background-color: #d32f2f;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .cities-list button.active {
+            background-color: #b71c1c;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(183, 28, 28, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .page {
+            display: none;
+            text-align: center;
+        }
+
+        .page.active {
+            display: block;
+            animation: pageSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes pageSlide {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .city-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .coat-of-arms {
+            width: 82px;
+            height: 92px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.16));
+            transition: transform 0.3s ease;
+        }
+
+        .coat-of-arms:hover {
+            transform: scale(1.1) rotate(3deg);
+        }
+
+        h1 {
+            font-size: 38px;
+            color: #d32f2f;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            font-size: 16px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .stat-box {
+            background: var(--bg-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 16px;
+            text-align: center;
+            transition: transform 0.25s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #d32f2f;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .img-wrap {
+            overflow: hidden;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+            cursor: pointer;
+            position: relative;
+            background: #222;
+        }
+
+        .img-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.82));
+            color: #fff;
+            padding: 24px 14px 12px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gallery img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .img-wrap:hover img {
+            transform: scale(1.08);
+        }
+
+        .info {
+            font-size: 18px;
+            line-height: 1.7;
+            color: var(--text-main);
+            max-width: 860px;
+            margin: 0 auto 28px auto;
+            text-align: center;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .detail-card {
+            background: var(--bg-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .detail-card h3 {
+            font-size: 18px;
+            color: #d32f2f;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-card ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .detail-card li {
+            font-size: 15px;
+            line-height: 1.5;
+            padding-left: 20px;
+            position: relative;
+            color: var(--text-main);
+        }
+
+        .detail-card li::before {
+            content: '•';
+            position: absolute;
+            left: 4px;
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 18px;
+            line-height: 1.2;
+        }
+
+        .interactive-hub {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        @media (max-width: 860px) {
+            .interactive-hub {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                padding: 24px 18px;
+            }
+        }
+
+        .map-box, .route-box {
+            background: var(--bg-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .map-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .map-box h3, .route-box h3 {
+            font-size: 17px;
+            color: var(--text-main);
+        }
+
+        .map-layers {
+            display: flex;
+            gap: 6px;
+        }
+
+        .layer-btn {
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .layer-btn.active {
+            background: #d32f2f;
+            color: #fff;
+            border-color: #d32f2f;
+        }
+
+        #map {
+            height: 340px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            background: #e5e3df;
+        }
+
+        /* Всплывающая подсказка OpenLayers */
+        .ol-popup {
+            background: #ffffff;
+            color: #1a1a1a;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            border: 2px solid #d32f2f;
+            white-space: nowrap;
+            transform: translate(-50%, -135%);
+            pointer-events: none;
+        }
+
+        .route-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .route-controls label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .route-controls select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .route-result {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            color: #b71c1c;
+            font-weight: 600;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        body.dark-theme .route-result {
+            color: #ff8a80;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .quiz-modal {
+            background: var(--bg-card);
+            color: var(--text-main);
+            max-width: 540px;
+            width: 100%;
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            animation: zoomIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+        }
+
+        .quiz-question {
+            font-size: 19px;
+            font-weight: 700;
+            margin: 16px 0 20px 0;
+            line-height: 1.4;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-opt {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 15px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-opt:hover {
+            border-color: #d32f2f;
+        }
+
+        .quiz-opt.correct {
+            background: #2e7d32 !important;
+            color: #fff !important;
+            border-color: #2e7d32 !important;
+        }
+
+        .quiz-opt.wrong {
+            background: #c62828 !important;
+            color: #fff !important;
+            border-color: #c62828 !important;
+        }
+
+        .quiz-footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .lightbox img {
+            max-width: 92%;
+            max-height: 86vh;
+            border-radius: 14px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .pulse-marker {
+            width: 20px;
+            height: 20px;
+            background: #d32f2f;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 0 rgba(211, 47, 47, 0.6);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.75); }
+            70% { box-shadow: 0 0 0 15px rgba(211, 47, 47, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
+        }
+
+        footer {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <!-- Верхняя шапка -->
+        <div class="top-bar">
+            <div class="flag-badge">
+                <div class="rt-flag"><span></span><span></span><span></span></div>
+                <span>Образовательный портал • Республика Татарстан</span>
+            </div>
+            <div class="top-actions">
+                <button class="action-pill quiz-trigger" onclick="openQuiz()">🧠 Викторина о Татарстане</button>
+                <button class="action-pill" id="theme-btn" onclick="toggleTheme()">🌙 Тёмная тема</button>
+            </div>
+        </div>
+
+        <!-- Навигация -->
+        <ul class="cities-list">
+            <li><button id="btn-tatarstan" class="active" onclick="openPage('tatarstan')">🏛 Республика Татарстан</button></li>
+            <li><button id="btn-kazan" onclick="openPage('kazan')">Казань</button></li>
+            <li><button id="btn-chelny" onclick="openPage('chelny')">Набережные Челны</button></li>
+            <li><button id="btn-nizhnekamsk" onclick="openPage('nizhnekamsk')">Нижнекамск</button></li>
+            <li><button id="btn-elabuga" onclick="openPage('elabuga')">Елабуга</button></li>
+            <li><button id="btn-almetyevsk" onclick="openPage('almetyevsk')">Альметьевск</button></li>
+        </ul>
+
+        <!-- 1. ГЛАВНАЯ: ТАТАРСТАН -->
+        <div id="tatarstan" class="page active">
+            <div class="city-header">
+                <img class="coat-of-arms" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_Tatarstan.svg" alt="Герб Республики Татарстан">
+                <h1>Республика Татарстан</h1>
+                <div class="tagline">Сердце Поволжья • Слияние Волги и Камы</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-value" data-target="4003000" data-suffix=" чел.">4 003 000 чел.</div><div class="stat-label">Население региона</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="67847" data-suffix=" км²">67 847 км²</div><div class="stat-label">Площадь территории</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1920" data-suffix=" год">1920 год</div><div class="stat-label">Образование ТАССР</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="2" data-suffix=" языка">2 языка</div><div class="stat-label">Русский и татарский</div></div>
+            </div>
+
+            <div class="gallery">
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kazan_Kremlin_exterior_view_08-2016_img3.jpg?width=800" alt="Казанский Кремль">
+                    <div class="img-caption"><span>Казанский Кремль (ЮНЕСКО)</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kul-Sharif_Mosque_Kazan_Kremlin.jpg?width=800" alt="Мечеть Кул-Шариф">
+                    <div class="img-caption"><span>Мечеть Кул-Шариф</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kama_River._Naberezhnye_Chelny_P6211354_2575.jpg?width=800" alt="Река Кама">
+                    <div class="img-caption"><span>Просторы реки Камы</span><span>🔍</span></div>
+                </div>
+            </div>
+
+            <div class="info">
+                <p>Республика Татарстан — один из самых экономически развитых, инновационных и гостеприимных регионов России. Здесь гармонично переплетаются многовековые традиции восточной и европейской культур, а мощная нефтехимическая и машиностроительная промышленность соседствует с уникальными природными заповедниками.</p>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <h3>🏛 Объекты ЮНЕСКО в Татарстане</h3>
+                    <ul>
+                        <li><strong>Казанский Кремль</strong> — единственная сохранившаяся в России татарская крепость с памятниками XVI–XIX веков.</li>
+                        <li><strong>Древний город Болгар</strong> — северный форпост средневековой Волжской Булгарии и место принятия ислама в 922 году.</li>
+                        <li><strong>Остров-град Свияжск</strong> — уникальный город-крепость на острове, основанный Иваном Грозным в 1551 году.</li>
+                    </ul>
+                </div>
+                <div class="detail-card">
+                    <h3>💡 Интересные факты о республике</h3>
+                    <ul>
+                        <li>В Татарстане сливаются две крупнейшие реки Европы — <strong>Волга и Кама</strong>, образуя Куйбышевское водохранилище.</li>
+                        <li>Республика является лидером России по добыче нефти, производству грузовиков «КАМАЗ», вертолётов и шин.</li>
+                        <li>Национальный праздник окончания весенних полевых работ <strong>Сабантуй</strong> включён в список шедевров устного наследия.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. КАЗАНЬ -->
+        <div id="kazan" class="page">
+            <div class="city-header">
+                <img class="coat-of-arms" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_Kazan_(Tatarstan).svg" alt="Герб Казани">
+                <h1>Казань</h1>
+                <div class="tagline">Столица Республики Татарстан • Третья столица России</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-value" data-target="1318000" data-suffix=" чел.">1 318 000 чел.</div><div class="stat-label">Население города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1005" data-suffix=" год">1005 год</div><div class="stat-label">Год основания</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="614" data-suffix=" км²">614 км²</div><div class="stat-label">Площадь города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="11" data-suffix=" станций">11 станций</div><div class="stat-label">Казанский метрополитен</div></div>
+            </div>
+
+            <div class="gallery">
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kazan_Kremlin_exterior_view_08-2016_img1.jpg?width=800" alt="Стены Казанского Кремля">
+                    <div class="img-caption"><span>Белокаменный Казанский Кремль</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kul-Sharif_Mosque_Kazan_Kremlin.jpg?width=800" alt="Мечеть Кул-Шариф">
+                    <div class="img-caption"><span>Мечеть Кул-Шариф</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kazan_Kremlin_Annunciation_Cathedral_08-2016.jpg?width=800" alt="Благовещенский собор">
+                    <div class="img-caption"><span>Благовещенский собор</span><span>🔍</span></div>
+                </div>
+            </div>
+
+            <div class="info">
+                <p>Казань — город с тысячелетней историей на левом берегу Волги при впадении в неё реки Казанки. Официально зарегистрированный бренд «Третья столица России», крупный образовательный, научный, культурный и спортивный центр страны.</p>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <h3>📍 Главные достопримечательности</h3>
+                    <ul>
+                        <li><strong>Башня Сююмбике</strong> — знаменитая «падающая» дозорная башня высотой 58 метров на территории Кремля.</li>
+                        <li><strong>Улица Баумана</strong> — главный пешеходный променад города с памятником Шаляпину и нулевым меридианом.</li>
+                        <li><strong>Центр семьи «Казан»</strong> — смотровая площадка и дворец бракосочетаний в форме гигантской чаши-казана.</li>
+                    </ul>
+                </div>
+                <div class="detail-card">
+                    <h3>💡 Факты о городе</h3>
+                    <ul>
+                        <li>На гербе Казани изображён мифический крылатый дракон <strong>Зилант</strong>, символизирующий силу и мудрость.</li>
+                        <li>Казань принимала Всемирную летнюю Универсиаду (2013), Чемпионат мира по водным видам спорта (2015) и матчи ЧМ по футболу (2018).</li>
+                        <li>Казанский федеральный университет (основан в 1804 году) — один из старейших вузов России.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. НАБЕРЕЖНЫЕ ЧЕЛНЫ -->
+        <div id="chelny" class="page">
+            <div class="city-header">
+                <img class="coat-of-arms" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_Naberezhnye_Chelny_(Tatarstan).svg" alt="Герб Набережных Челнов">
+                <h1>Набережные Челны</h1>
+                <div class="tagline">Автоград на Каме • Родина легендарных грузовиков «КАМАЗ»</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-value" data-target="545000" data-suffix=" чел.">545 000 чел.</div><div class="stat-label">Население города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1930" data-suffix=" год">1930 год</div><div class="stat-label">Статус города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1969" data-suffix=" год">1969 год</div><div class="stat-label">Начало стройки КАМАЗа</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="19" data-suffix=" побед">19 побед</div><div class="stat-label">«КАМАЗ-мастер» на Дакаре</div></div>
+            </div>
+
+            <div class="gallery">
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Naberezhnye_Tchelny_1.JPG?width=800" alt="Набережные Челны">
+                    <div class="img-caption"><span>Современные проспекты Автограда</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Naberezhnye_Tchelny_2.JPG?width=800" alt="Улицы Челнов">
+                    <div class="img-caption"><span>Панорама жилых комплексов</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Kama_River._Naberezhnye_Chelny_P6211354_2575.jpg?width=800" alt="Река Кама в Челнах">
+                    <div class="img-caption"><span>Берег реки Камы</span><span>🔍</span></div>
+                </div>
+            </div>
+
+            <div class="info">
+                <p>Набережные Челны — второй по численности населения город Татарстана, раскинувшийся на левом берегу Нижнекамского водохранилища. Город стал символом грандиозной всесоюзной стройки конца XX века и известен уникальной планировкой с широкими проспектами и системой «комплексов».</p>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <h3>📍 Что посмотреть в Челнах</h3>
+                    <ul>
+                        <li><strong>Бульвар Энтузиастов</strong> — пешеходная аллея с уникальными авангардными скульптурами Ильдара Ханова.</li>
+                        <li><strong>Набережная имени Габдуллы Тукая</strong> — благоустроенная прогулочная зона вдоль реки Мелекески и Камы.</li>
+                        <li><strong>Мечеть «Тауба» и Свято-Вознесенский собор</strong> — главные духовные символы города.</li>
+                    </ul>
+                </div>
+                <div class="detail-card">
+                    <h3>💡 Факты о городе</h3>
+                    <ul>
+                        <li>У челнинцев <strong>двойная адресация</strong>: у каждого дома есть адрес по улице и номер по строительному комплексу (например, 18/05).</li>
+                        <li>Спортивная команда <strong>«КАМАЗ-мастер»</strong> — самая титулованная команда в истории ралли-рейда «Дакар».</li>
+                        <li>В 1982–1988 годах город носил название <strong>Брежнев</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. НИЖНЕКАМСК -->
+        <div id="nizhnekamsk" class="page">
+            <div class="city-header">
+                <img class="coat-of-arms" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_Nizhnekamsk_rayon_(Tatarstan).png" alt="Герб Нижнекамска">
+                <h1>Нижнекамск</h1>
+                <div class="tagline">Столица нефтехимии России • Один из самых зелёных городов страны</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-value" data-target="241000" data-suffix=" чел.">241 000 чел.</div><div class="stat-label">Население города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1966" data-suffix=" год">1966 год</div><div class="stat-label">Статус города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="3" data-suffix=" раза">3 раза</div><div class="stat-label">Самый благоустроенный город РФ</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="35" data-suffix="%">35%</div><div class="stat-label">Доля в нефтехимии России</div></div>
+            </div>
+
+            <div class="gallery">
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nizhnekamsk.jpg?width=800" alt="Нижнекамск">
+                    <div class="img-caption"><span>Проспекты Нижнекамска</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nizhnekamsk._Kama_River_P6263326_2575.jpg?width=800" alt="Река Кама">
+                    <div class="img-caption"><span>Набережная в посёлке Красный Ключ</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nizhnekamsk_covered_in_snow.jpg?width=800" alt="Панорама Нижнекамска">
+                    <div class="img-caption"><span>Панорама жилых кварталов</span><span>🔍</span></div>
+                </div>
+            </div>
+
+            <div class="info">
+                <p>Нижнекамск — третий по величине город Татарстана и крупнейший в России центр нефтехимической и шинной промышленности. Город проектировался так, чтобы жилая зона была отделена от промышленных предприятий широкой лесопарковой полосой.</p>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <h3>📍 Главные достопримечательности</h3>
+                    <ul>
+                        <li><strong>Святой Ключ (Красный Ключ)</strong> — живописный природный памятник с водопадами, набережной и парком на берегу Камы.</li>
+                        <li><strong>Парк «СемьЯ»</strong> — современное общественное пространство с амфитеатром, фонтанами и велодорожками.</li>
+                        <li><strong>Соборная мечеть «Джамиг»</strong> — величественная мечеть с четырьмя минаретами в центре города.</li>
+                    </ul>
+                </div>
+                <div class="detail-card">
+                    <h3>💡 Факты о городе</h3>
+                    <ul>
+                        <li>Несмотря на статус индустриального гиганта, Нижнекамск многократно признавался <strong>самым чистым и зелёным городом России</strong>.</li>
+                        <li>Местный хоккейный клуб <strong>«Нефтехимик»</strong> выступает в Континентальной хоккейной лиге (КХЛ).</li>
+                        <li>На гербе города изображены сосна, солнце, волны Камы и чайки — символ гармонии природы и человека.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. ЕЛАБУГА -->
+        <div id="elabuga" class="page">
+            <div class="city-header">
+                <img class="coat-of-arms" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_Elabuga_(Tatarstan)_(2006).png" alt="Герб Елабуги">
+                <h1>Елабуга</h1>
+                <div class="tagline">Город-музей с тысячелетней историей • Купеческая жемчужина Камы</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-value" data-target="73700" data-suffix=" чел.">73 700 чел.</div><div class="stat-label">Население города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1007" data-suffix=" год">1007 год</div><div class="stat-label">Основание крепости</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="16" data-suffix=" музеев">16 музеев</div><div class="stat-label">В составе музея-заповедника</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1832" data-suffix=" год">1832 год</div><div class="stat-label">Год рождения И. И. Шишкина</div></div>
+            </div>
+
+            <div class="gallery">
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Чёртово_городище,_Елабуга.jpg?width=800" alt="Чёртово городище">
+                    <div class="img-caption"><span>Башня «Чёртово городище» (XI век)</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/20220625_Elabuga_18.jpg?width=800" alt="Купеческие улицы Елабуги">
+                    <div class="img-caption"><span>Историческая застройка центра</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/20220625_Elabuga_21.jpg?width=800" alt="Архитектура Елабуги">
+                    <div class="img-caption"><span>Купеческие особняки XIX века</span><span>🔍</span></div>
+                </div>
+            </div>
+
+            <div class="info">
+                <p>Елабуга — один из старейших городов Татарстана, сохранивший целостный облик купеческого уездного города XIX века. Сегодня здесь соседствуют заповедные исторические кварталы, национальный парк «Нижняя Кама» и крупнейшая в России особая экономическая зона «Алабуга».</p>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <h3>📍 Главные достопримечательности</h3>
+                    <ul>
+                        <li><strong>Елабужское (Чёртово) городище</strong> — остатки древней булгарской белокаменной башни на высоком холме над Камой.</li>
+                        <li><strong>Дом-музей И. И. Шишкина</strong> — родовое поместье великого русского художника-пейзажиста с подлинными картинами.</li>
+                        <li><strong>Мемориальный комплекс М. И. Цветаевой</strong> — музей, посвящённый жизни и творчеству великой поэтессы.</li>
+                    </ul>
+                </div>
+                <div class="detail-card">
+                    <h3>💡 Факты о городе</h3>
+                    <ul>
+                        <li>В Елабуге жила и служила кавалерист-девица <strong>Надежда Дурова</strong>, героиня Отечественной войны 1812 года.</li>
+                        <li>На гербе Елабуги изображён дятел, долбящий пень — символ упорного труда и бережливости местных купцов.</li>
+                        <li>ОЭЗ <strong>«Алабуга»</strong> признана самой эффективной особой экономической зоной промышленно-производственного типа в России.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. АЛЬМЕТЬЕВСК -->
+        <div id="almetyevsk" class="page">
+            <div class="city-header">
+                <img class="coat-of-arms" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_Almetievsk_(Tatarstan)_(1987).png" alt="Герб Альметьевска">
+                <h1>Альметьевск</h1>
+                <div class="tagline">Нефтяная столица Татарстана • Велосипедная столица России</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-value" data-target="163500" data-suffix=" чел.">163 500 чел.</div><div class="stat-label">Население города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1953" data-suffix=" год">1953 год</div><div class="stat-label">Статус города</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="200" data-suffix=" км">200 км</div><div class="stat-label">Сеть велодорожек</div></div>
+                <div class="stat-box"><div class="stat-value" data-target="1948" data-suffix=" год">1948 год</div><div class="stat-label">Открытие Ромашкинского месторождения</div></div>
+            </div>
+
+            <div class="gallery">
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Альметьевск._Административные_здания_компании_«Татнефть»_на_фоне_панорамы_города.jpg?width=800" alt="Альметьевск Татнефть">
+                    <div class="img-caption"><span>Штаб-квартира «Татнефти» и панорама</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Альметьевск._Центральная_мечеть_имени_Ризы_Фахретдина_в_ночной_подсветке.jpg?width=800" alt="Центральная мечеть Альметьевска">
+                    <div class="img-caption"><span>Мечеть имени Ризы Фахретдина</span><span>🔍</span></div>
+                </div>
+                <div class="img-wrap">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Пляж_Альметьевска.jpg?width=800" alt="Городской пляж Альметьевска">
+                    <div class="img-caption"><span>Городское водохранилище и пляж</span><span>🔍</span></div>
+                </div>
+            </div>
+
+            <div class="info">
+                <p>Альметьевск — четвёртый по численности населения город Татарстана и центр нефтедобычи республики, где расположена штаб-квартира компании «Татнефть». Город славится передовой городской средой, развитой велоинфраструктурой и масштабными паблик-арт проектами.</p>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <h3>📍 Главные достопримечательности</h3>
+                    <ul>
+                        <li><strong>Каскад прудов</strong> — живописная цепь благоустроенных набережных с фонтанами и арт-объектами через весь город.</li>
+                        <li><strong>Паблик-арт программа «Сказки о золотых яблоках»</strong> — десятки гигантских муралов на фасадах домов.</li>
+                        <li><strong>Общественный центр «Алмет»</strong> — современное пространство с интерактивным музеем тюркских музыкальных инструментов.</li>
+                    </ul>
+                </div>
+                <div class="detail-card">
+                    <h3>💡 Факты о городе</h3>
+                    <ul>
+                        <li>Альметьевск первым в России построил полноценную городскую сеть обособленных велодорожек протяжённостью более 200 км.</li>
+                        <li>Рядом с городом находится гигантское <strong>Ромашкинское месторождение нефти</strong>, открытое в 1948 году.</li>
+                        <li>На гербе города изображена золотая лестница и фонтан нефти — символ стремления к развитию и богатству недр.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Интерактивный блок: Карта OpenLayers + Расчёт расстояний -->
+        <div class="interactive-hub">
+            <div class="map-box">
+                <div class="map-header-row">
+                    <h3>🗺 Интерактивная карта Татарстана (OpenLayers)</h3>
+                    <div class="map-layers">
+                        <button class="layer-btn active" id="layer-osm" onclick="setMapLayer('osm')">Схема</button>
+                        <button class="layer-btn" id="layer-sat" onclick="setMapLayer('sat')">Спутник</button>
+                        <button class="layer-btn" id="layer-topo" onclick="setMapLayer('topo')">Рельеф</button>
+                    </div>
+                </div>
+                <div id="map"></div>
+                <div id="popup" class="ol-popup" style="display: none;"></div>
+            </div>
+            <div class="route-box">
+                <h3>🧭 Калькулятор маршрутов</h3>
+                <p style="font-size: 13px; color: var(--text-muted);">Выберите два города, чтобы рассчитать расстояние по прямой, примерный путь на авто и увидеть маршрут на карте.</p>
+                <div class="route-controls">
+                    <div>
+                        <label for="from-city">Откуда:</label>
+                        <select id="from-city" onchange="calculateRoute()">
+                            <option value="chelny" selected>Набережные Челны</option>
+                            <option value="kazan">Казань</option>
+                            <option value="nizhnekamsk">Нижнекамск</option>
+                            <option value="elabuga">Елабуга</option>
+                            <option value="almetyevsk">Альметьевск</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="to-city">Куда:</label>
+                        <select id="to-city" onchange="calculateRoute()">
+                            <option value="kazan" selected>Казань</option>
+                            <option value="chelny">Набережные Челны</option>
+                            <option value="nizhnekamsk">Нижнекамск</option>
+                            <option value="elabuga">Елабуга</option>
+                            <option value="almetyevsk">Альметьевск</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="route-result" class="route-result"></div>
+            </div>
+        </div>
+
+        <footer>
+            Интерактивный веб-проект «Республика Татарстан и её города» • Сделано с использованием HTML5, CSS3, JavaScript и OpenLayers
+        </footer>
+    </div>
+
+    <!-- Модальное окно: Викторина -->
+    <div id="quiz-modal" class="modal-overlay">
+        <div class="quiz-modal">
+            <button class="close-btn" onclick="closeQuiz()">&times;</button>
+            <div style="font-size: 13px; font-weight: 700; color: #d32f2f; text-transform: uppercase;">Проверь свои знания</div>
+            <div id="quiz-body"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Просмотр фото -->
+    <div id="lightbox" class="modal-overlay lightbox" onclick="closeLightbox()">
+        <button class="close-btn" style="color: #fff;">&times;</button>
+        <img id="lightbox-img" src="" alt="Просмотр фото">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ol@v10.3.1/dist/ol.js"></script>
+    <script>
+        const locations = {
+            tatarstan: { coords: [50.85, 55.45], zoom: 7, title: 'Республика Татарстан' },
+            kazan: { coords: [49.1064, 55.7961], zoom: 12, title: 'Казань — столица РТ' },
+            chelny: { coords: [52.3958, 55.7436], zoom: 12, title: 'Набережные Челны' },
+            nizhnekamsk: { coords: [51.8245, 55.6366], zoom: 12, title: 'Нижнекамск' },
+            elabuga: { coords: [52.0558, 55.7574], zoom: 13, title: 'Елабуга' },
+            almetyevsk: { coords: [52.2971, 54.9014], zoom: 12, title: 'Альметьевск' }
+        };
+
+        // Слои карты без API-ключей
+        const osmLayer = new ol.layer.Tile({
+            source: new ol.source.OSM(),
+            visible: true
+        });
+
+        const satLayer = new ol.layer.Tile({
+            source: new ol.source.XYZ({
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                attributions: 'Tiles &copy; Esri'
+            }),
+            visible: false
+        });
+
+        const topoLayer = new ol.layer.Tile({
+            source: new ol.source.XYZ({
+                url: 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
+                attributions: '&copy; OpenTopoMap'
+            }),
+            visible: false
+        });
+
+        // Слой для линии маршрута
+        const routeSource = new ol.source.Vector();
+        const routeLayer = new ol.layer.Vector({
+            source: routeSource,
+            style: new ol.style.Style({
+                stroke: new ol.style.Stroke({
+                    color: '#d32f2f',
+                    width: 4,
+                    lineDash: [10, 8]
+                })
+            })
+        });
+
+        const view = new ol.View({
+            center: ol.proj.fromLonLat(locations.tatarstan.coords),
+            zoom: locations.tatarstan.zoom
+        });
+
+        const map = new ol.Map({
+            target: 'map',
+            layers: [osmLayer, satLayer, topoLayer, routeLayer],
+            view: view
+        });
+
+        function setMapLayer(type) {
+            osmLayer.setVisible(type === 'osm');
+            satLayer.setVisible(type === 'sat');
+            topoLayer.setVisible(type === 'topo');
+
+            document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('layer-' + type).classList.add('active');
+        }
+
+        // Всплывающая подсказка на карте
+        const popupEl = document.getElementById('popup');
+        const popupOverlay = new ol.Overlay({
+            element: popupEl,
+            positioning: 'bottom-center',
+            stopEvent: false
+        });
+        map.addOverlay(popupOverlay);
+
+        function showPopup(key) {
+            const loc = locations[key];
+            if (!loc || key === 'tatarstan') {
+                popupEl.style.display = 'none';
+                return;
+            }
+            popupEl.innerHTML = loc.title;
+            popupEl.style.display = 'block';
+            popupOverlay.setPosition(ol.proj.fromLonLat(loc.coords));
+        }
+
+        // Пульсирующие маркеры городов
+        Object.keys(locations).forEach(key => {
+            if (key !== 'tatarstan') {
+                const loc = locations[key];
+                const markerEl = document.createElement('div');
+                markerEl.className = 'pulse-marker';
+                markerEl.title = loc.title;
+                markerEl.addEventListener('click', () => openPage(key));
+
+                const markerOverlay = new ol.Overlay({
+                    position: ol.proj.fromLonLat(loc.coords),
+                    element: markerEl,
+                    stopEvent: false
+                });
+                map.addOverlay(markerOverlay);
+            }
+        });
+
+        function openPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.cities-list button').forEach(b => b.classList.remove('active'));
+
+            const activePage = document.getElementById(pageId);
+            activePage.classList.add('active');
+            const activeBtn = document.getElementById('btn-' + pageId);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            animateNumbers(activePage);
+
+            if (pageId !== 'tatarstan') {
+                document.getElementById('to-city').value = pageId;
+                if (document.getElementById('from-city').value === pageId) {
+                    document.getElementById('from-city').value = (pageId === 'kazan') ? 'chelny' : 'kazan';
+                }
+                calculateRoute(false);
+            } else {
+                routeSource.clear();
+            }
+
+            const target = locations[pageId];
+            if (target) {
+                view.animate({
+                    center: ol.proj.fromLonLat(target.coords),
+                    zoom: target.zoom,
+                    duration: 1100
+                });
+                setTimeout(() => showPopup(pageId), 600);
+            }
+        }
+
+        function animateNumbers(container) {
+            container.querySelectorAll('.stat-value').forEach(el => {
+                const target = parseInt(el.getAttribute('data-target'), 10);
+                const suffix = el.getAttribute('data-suffix') || '';
+                const duration = 900;
+                const startTime = performance.now();
+
+                function update(now) {
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    const ease = 1 - Math.pow(1 - progress, 3);
+                    const current = Math.floor(target * ease);
+                    el.textContent = current.toLocaleString('ru-RU') + suffix;
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+                requestAnimationFrame(update);
+            });
+        }
+
+        function getDistanceKm(lon1, lat1, lon2, lat2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function calculateRoute(fitMap = true) {
+            const fromKey = document.getElementById('from-city').value;
+            const toKey = document.getElementById('to-city').value;
+            const resBox = document.getElementById('route-result');
+
+            routeSource.clear();
+
+            if (fromKey === toKey) {
+                resBox.innerHTML = 'Вы выбрали один и тот же город. Выберите разные пункты для расчёта маршрута.';
+                return;
+            }
+
+            const c1 = locations[fromKey].coords;
+            const c2 = locations[toKey].coords;
+            const directKm = Math.round(getDistanceKm(c1[0], c1[1], c2[0], c2[1]));
+            const roadKm = Math.round(directKm * 1.18);
+            const hours = (roadKm / 80).toFixed(1);
+
+            resBox.innerHTML = `
+                📏 По прямой: <b>${directKm} км</b><br>
+                🚗 По трассе: <b>~${roadKm} км</b><br>
+                ⏱ В пути на авто: <b>~${hours} ч</b>
+            `;
+
+            const p1 = ol.proj.fromLonLat(c1);
+            const p2 = ol.proj.fromLonLat(c2);
+            const lineFeature = new ol.Feature({
+                geometry: new ol.geom.LineString([p1, p2])
+            });
+            routeSource.addFeature(lineFeature);
+
+            if (fitMap) {
+                view.fit(routeSource.getExtent(), {
+                    padding: [60, 60, 60, 60],
+                    duration: 1000
+                });
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const btn = document.getElementById('theme-btn');
+            if (document.body.classList.contains('dark-theme')) {
+                btn.innerHTML = '☀️ Светлая тема';
+            } else {
+                btn.innerHTML = '🌙 Тёмная тема';
+            }
+        }
+
+        document.querySelectorAll('.img-wrap img').forEach(img => {
+            img.addEventListener('click', () => {
+                document.getElementById('lightbox-img').src = img.src;
+                document.getElementById('lightbox').classList.add('open');
+            });
+        });
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('open');
+        }
+
+        const quizData = [
+            {
+                q: 'Какой город Татарстана называют «третьей столицей» России?',
+                opts: ['Набережные Челны', 'Казань', 'Альметьевск', 'Елабуга'],
+                ans: 1
+            },
+            {
+                q: 'Какой город является родиной легендарных грузовиков «КАМАЗ»?',
+                opts: ['Нижнекамск', 'Альметьевск', 'Набережные Челны', 'Елабуга'],
+                ans: 2
+            },
+            {
+                q: 'В каком городе сохранилась древняя булгарская башня «Чёртово городище»?',
+                opts: ['Елабуга', 'Казань', 'Нижнекамск', 'Набережные Челны'],
+                ans: 0
+            },
+            {
+                q: 'Какой город называют нефтяной и велосипедной столицей Татарстана?',
+                opts: ['Нижнекамск', 'Альметьевск', 'Елабуга', 'Казань'],
+                ans: 1
+            },
+            {
+                q: 'Какие две крупнейшие реки сливаются на территории Татарстана?',
+                opts: ['Волга и Ока', 'Кама и Вятка', 'Волга и Кама', 'Кама и Белая'],
+                ans: 2
+            }
+        ];
+
+        let qIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function openQuiz() {
+            qIndex = 0;
+            score = 0;
+            document.getElementById('quiz-modal').classList.add('open');
+            renderQuestion();
+        }
+
+        function closeQuiz() {
+            document.getElementById('quiz-modal').classList.remove('open');
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const body = document.getElementById('quiz-body');
+            if (qIndex >= quizData.length) {
+                body.innerHTML = `
+                    <div class="quiz-question">🎉 Викторина завершена!</div>
+                    <p style="font-size: 17px; margin-bottom: 20px;">Ваш результат: <b>${score} из ${quizData.length}</b> правильных ответов.</p>
+                    <button class="action-pill quiz-trigger" style="margin: 0 auto;" onclick="openQuiz()">Пройти ещё раз</button>
+                `;
+                return;
+            }
+
+            const item = quizData[qIndex];
+            const optsHtml = item.opts.map((opt, idx) =>
+                `<button class="quiz-opt" onclick="checkAnswer(${idx}, this)">${opt}</button>`
+            ).join('');
+
+            body.innerHTML = `
+                <div class="quiz-question">${qIndex + 1}. ${item.q}</div>
+                <div class="quiz-options">${optsHtml}</div>
+                <div class="quiz-footer">
+                    <span>Вопрос ${qIndex + 1} из ${quizData.length}</span>
+                    <span>Счёт: ${score}</span>
+                </div>
+            `;
+        }
+
+        function checkAnswer(idx, btn) {
+            if (answered) return;
+            answered = true;
+            const correctIdx = quizData[qIndex].ans;
+            const allBtns = document.querySelectorAll('.quiz-opt');
+
+            if (idx === correctIdx) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('wrong');
+                allBtns[correctIdx].classList.add('correct');
+            }
+
+            setTimeout(() => {
+                qIndex++;
+                renderQuestion();
+            }, 1100);
+        }
+
+        animateNumbers(document.getElementById('tatarstan'));
+        calculateRoute(false);
+    </script>
+</body>
+</html>
